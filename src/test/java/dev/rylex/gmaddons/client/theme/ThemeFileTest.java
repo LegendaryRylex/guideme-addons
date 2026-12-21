@@ -33,6 +33,24 @@ class ThemeFileTest {
     }
 
     @Test
+    void recipeLookIsReadPerStyle() {
+        Theme theme = ThemeFile.parse("""
+                {"styles": [
+                  {"name": "night", "recipe": {"background": "#FF222631", "border": "1 #FF4A5266", "color": "#FFD8DCE6"}},
+                  {"name": "plain"}
+                ]}
+                """);
+        ThemeStyle night = theme.style("night");
+        assertEquals("#FF222631", night.recipe().get("background"));
+        assertEquals("1 #FF4A5266", night.recipe().get("border"));
+        assertEquals("#FFD8DCE6", night.recipe().get("color"));
+        assertTrue(theme.style("plain").recipe().isEmpty());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> ThemeFile.parse("{\"styles\": [{\"name\": \"a\", \"recipe\": \"dark\"}]}"));
+    }
+
+    @Test
     void badFilesAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> ThemeFile.parse("not json {"));
         assertThrows(IllegalArgumentException.class, () -> ThemeFile.parse("{}"));

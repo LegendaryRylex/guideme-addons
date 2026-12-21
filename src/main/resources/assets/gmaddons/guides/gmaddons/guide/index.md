@@ -17,7 +17,7 @@ Boxes, rows, cards, tables and pictures.
 Styled text, tooltips, callouts and code.
 </Card>
 <Card title="Interactive" icon="minecraft:lever" href="interactive.md">
-Sections the reader opens, tabs and slideshows.
+Sections you open, tabs and slideshows.
 </Card>
 <Card title="Widgets" icon="minecraft:comparator" href="widgets.md">
 Steps, progress bars and item stats.

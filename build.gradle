@@ -21,6 +21,13 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 repositories {
     mavenCentral()
     maven {
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+    maven {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
@@ -74,6 +81,13 @@ configurations {
 dependencies {
     compileOnly "org.appliedenergistics:guideme:${guideme_version}"
     localRuntime "org.appliedenergistics:guideme:${guideme_version}"
+
+    compileOnly "curse.maven:kubejs-238086:10221309"
+    compileOnly "curse.maven:rhino-416294:8463898"
+    compileOnly "curse.maven:ftb-teams-forge-404468:9405340"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'

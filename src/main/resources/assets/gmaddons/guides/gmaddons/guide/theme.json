@@ -23,6 +23,11 @@
           "background": "#FF222631"
         }
       },
+      "recipe": {
+        "background": "#FF222631",
+        "border": "1 #FF4A5266",
+        "color": "#FFD8DCE6"
+      },
       "navigation": {
         "background": "#FF0C0D10",
         "hoverColor": "#FFFFD27A",

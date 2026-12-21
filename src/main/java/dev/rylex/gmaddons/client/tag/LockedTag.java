@@ -10,6 +10,7 @@ import guideme.document.block.LytBlockContainer;
 import guideme.document.interaction.TextTooltip;
 import guideme.libs.mdast.mdx.model.MdxJsxElementFields;
 import guideme.style.TextStyle;
+import java.util.Locale;
 import java.util.Set;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -23,6 +24,13 @@ import net.minecraft.world.item.Items;
 
 public final class LockedTag extends BlockTagCompiler {
 
+    private enum Mode {
+        BOX,
+        SPOILER,
+        OBFUSCATE,
+        HIDDEN
+    }
+
     @Override
     public Set<String> getTagNames() {
         return Set.of("Locked");
@@ -30,20 +38,35 @@ public final class LockedTag extends BlockTagCompiler {
 
     @Override
     protected void compile(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el) {
-        String value = Attrs.string(compiler, el, "advancement");
-        if (value == null || value.isBlank()) {
-            parent.appendError(compiler, "Missing advancement attribute", el);
+        String advancement = Attrs.string(compiler, el, "advancement");
+        String stage = Attrs.string(compiler, el, "stage");
+        boolean hasAdvancement = advancement != null && !advancement.isBlank();
+        boolean hasStage = stage != null && !stage.isBlank();
+        if (!hasAdvancement && !hasStage) {
+            parent.appendError(compiler, "Missing advancement or stage attribute", el);
             return;
         }
-        Identifier id = Identifier.tryParse(value.trim());
-        if (id == null) {
-            parent.appendError(compiler, "advancement is not a valid id: \"" + value + "\"", el);
+        Identifier id = null;
+        if (hasAdvancement) {
+            id = Identifier.tryParse(advancement.trim());
+            if (id == null) {
+                parent.appendError(compiler, "advancement is not a valid id: \"" + advancement + "\"", el);
+                return;
+            }
+        }
+        Mode mode = mode(compiler, parent, el);
+        if (mode == null) {
             return;
         }
-        boolean hidden = Boolean.TRUE.equals(Attrs.flag(compiler, parent, el, "hidden"));
 
-        AdvancementHolder holder = holder(id);
-        if (isDone(holder)) {
+        AdvancementHolder holder = hasAdvancement ? holder(id) : null;
+        boolean advancementDone = !hasAdvancement || isDone(holder);
+        String stageName = hasStage ? stage.trim() : null;
+        boolean unlocked = advancementDone && hasStage(stageName);
+        if (!unlocked) {
+            LockWatch.watch(compiler.getPageId(), id, stageName);
+        }
+        if (unlocked) {
             GmBox content = new GmBox();
             content.setFullWidth(true);
             BoxAttrs.apply(compiler, parent, el, content, true);
@@ -52,13 +75,67 @@ public final class LockedTag extends BlockTagCompiler {
             parent.append(content);
             return;
         }
-        if (hidden) {
-            return;
-        }
 
         DisplayInfo display = holder != null ? holder.value().display().orElse(null) : null;
         boolean known = display != null && !display.isHidden();
+        String hint = Attrs.string(compiler, el, "hint");
+        if (hint == null) {
+            if (!advancementDone) {
+                hint = known
+                        ? Ui.translate(
+                                "gmaddons.locked.requires", display.getTitle().getString())
+                        : Ui.translate("gmaddons.locked.unknown");
+            } else {
+                hint = Ui.translate("gmaddons.locked.stage");
+            }
+        }
 
+        switch (mode) {
+            case HIDDEN -> {}
+            case SPOILER -> {
+                SpoilerTag.Spoiler cover =
+                        new SpoilerTag.Spoiler(new ConstantColor(0xFF2B2B2B), new ConstantColor(0xFF2B2B2B));
+                cover.setFullWidth(true);
+                BoxAttrs.apply(compiler, parent, el, cover, true);
+                cover.setTooltip(new TextTooltip(Ui.wrap(hint, 200)));
+                compiler.compileBlockContext(Ui.blocks(compiler, el.children()), cover);
+                BoxAttrs.finishChildren(cover);
+                parent.append(cover);
+            }
+            case OBFUSCATE -> {
+                Obscured obscured = new Obscured();
+                obscured.setFullWidth(true);
+                BoxAttrs.apply(compiler, parent, el, obscured, true);
+                obscured.setTooltip(new TextTooltip(Ui.wrap(hint, 200)));
+                compiler.compileBlockContext(Ui.blocks(compiler, el.children()), obscured);
+                BoxAttrs.finishChildren(obscured);
+                obscured.hideScenes();
+                parent.append(obscured);
+            }
+            case BOX -> parent.append(lockedBox(compiler, parent, el, display, known, hint));
+        }
+    }
+
+    private static Mode mode(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el) {
+        String value = Attrs.string(compiler, el, "mode");
+        if (value == null) {
+            return Boolean.TRUE.equals(Attrs.flag(compiler, parent, el, "hidden")) ? Mode.HIDDEN : Mode.BOX;
+        }
+        try {
+            return Mode.valueOf(value.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            parent.appendError(compiler, "mode must be box, spoiler, obfuscate or hidden, not \"" + value + "\"", el);
+            return null;
+        }
+    }
+
+    private static GmBox lockedBox(
+            PageCompiler compiler,
+            LytBlockContainer parent,
+            MdxJsxElementFields el,
+            DisplayInfo display,
+            boolean known,
+            String hint) {
         GmBox box = new GmBox();
         box.setFullWidth(true);
         box.setMarginTop(5);
@@ -79,13 +156,6 @@ public final class LockedTag extends BlockTagCompiler {
         text.append(Ui.text(
                 Ui.translate("gmaddons.locked.title"),
                 TextStyle.builder().bold(true).build()));
-        String hint = Attrs.string(compiler, el, "hint");
-        if (hint == null) {
-            hint = known
-                    ? Ui.translate(
-                            "gmaddons.locked.requires", display.getTitle().getString())
-                    : Ui.translate("gmaddons.locked.unknown");
-        }
         text.append(Ui.text(
                 hint, TextStyle.builder().color(new ConstantColor(0xFFA0A0A0)).build()));
         box.append(text);
@@ -93,7 +163,15 @@ public final class LockedTag extends BlockTagCompiler {
             box.setTooltip(new TextTooltip(Ui.wrap(display.getDescription().getString(), 200)));
         }
         BoxAttrs.apply(compiler, parent, el, box, true);
-        parent.append(box);
+        return box;
+    }
+
+    static boolean isUnlocked(Identifier advancement, String stage) {
+        return (advancement == null || isDone(holder(advancement))) && hasStage(stage);
+    }
+
+    private static boolean hasStage(String stage) {
+        return stage == null || Stages.has(Minecraft.getInstance().player, stage);
     }
 
     private static AdvancementHolder holder(Identifier id) {

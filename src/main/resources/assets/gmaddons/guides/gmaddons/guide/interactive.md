@@ -7,6 +7,6 @@ navigation:
 
 # Interactive
 
-Tags the reader clicks: sections that open and close, tabs, slideshows, spoilers and sections locked behind an advancement.
+Tags you click: sections that open and close, tabs, slideshows, spoilers and sections locked behind an advancement or a stage.
 
 <SubPages />
