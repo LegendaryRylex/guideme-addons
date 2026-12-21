@@ -39,7 +39,7 @@ final class Ui {
     static final ColorValue HOVER = SymbolicColor.NAVBAR_ROW_HOVER;
     static final ColorValue CURRENT = SymbolicColor.NAVBAR_ROW_CURRENT;
     private static final Set<String> INLINE_BLOCK_TAGS =
-            Set.of("Badge", "BlockImage", "Button", "Icon", "ItemImage", "Spoiler");
+            Set.of("Audio", "Badge", "BlockImage", "Button", "Icon", "ItemImage", "Spoiler");
 
     private Ui() {}
 

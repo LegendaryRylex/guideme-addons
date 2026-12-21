@@ -1,6 +1,7 @@
 package dev.rylex.gmaddons.client;
 
 import dev.rylex.gmaddons.client.tag.AccordionTag;
+import dev.rylex.gmaddons.client.tag.AudioTag;
 import dev.rylex.gmaddons.client.tag.BadgeTag;
 import dev.rylex.gmaddons.client.tag.BoxTag;
 import dev.rylex.gmaddons.client.tag.BreadcrumbsTag;
@@ -56,7 +57,8 @@ public final class GmTags {
             PageNavTag::new,
             BreadcrumbsTag::new,
             LockedTag::new,
-            ItemStatsTag::new);
+            ItemStatsTag::new,
+            AudioTag::new);
 
     private GmTags() {}
 

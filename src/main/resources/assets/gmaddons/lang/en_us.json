@@ -36,6 +36,8 @@
   "gmaddons.nav.more": "More",
   "gmaddons.configuration.title": "GuideMe Addons",
   "gmaddons.configuration.jei_search_prefix": "JEI Search Prefix",
+  "gmaddons.configuration.live_preview": "Live Preview",
+  "gmaddons.configuration.live_preview_sources": "Live Preview Folders",
   "gmaddons.jei.type": "Type to search every guide",
   "gmaddons.jei.none": "No guide pages found",
   "gmaddons.jei.header": "%s guide pages",
@@ -50,5 +52,14 @@
   "gmaddons.check.no_page": "That page does not exist",
   "gmaddons.check.clean": "No problems in %s pages across %s guides",
   "gmaddons.check.found": "%s problems on %s of %s pages across %s guides. Click a page to open it:",
-  "gmaddons.check.report": "Full report: %s"
+  "gmaddons.check.report": "Full report: %s",
+  "key.categories.gmaddons": "GuideMe Addons",
+  "key.gmaddons.reopen_page": "Reopen Last Guide Page",
+  "gmaddons.reopen_page.none": "No guide page to reopen yet",
+  "gmaddons.live_preview.toast.on": "Live preview on",
+  "gmaddons.live_preview.toast.off": "Live preview off",
+  "gmaddons.live_preview.toast.off.detail": "Guides show the pages in their jars again",
+  "gmaddons.live_preview.toast.none": "No guide folders found on disk",
+  "gmaddons.live_preview.toast.one": "Watching 1 guide for changes",
+  "gmaddons.live_preview.toast.many": "Watching %s guides for changes"
 }

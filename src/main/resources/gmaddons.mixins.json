@@ -8,7 +8,9 @@
     "ClientAdvancementsAccessor",
     "DocumentScreenMixin",
     "GuideBuilderMixin",
+    "GuideSearchMixin",
     "GuideScreenMixin",
+    "MutableGuideMixin",
     "PageCompilerMixin"
   ],
   "injectors": {

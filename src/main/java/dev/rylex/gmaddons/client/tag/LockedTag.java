@@ -80,14 +80,7 @@ public final class LockedTag extends BlockTagCompiler {
         boolean known = display != null && !display.isHidden();
         String hint = Attrs.string(compiler, el, "hint");
         if (hint == null) {
-            if (!advancementDone) {
-                hint = known
-                        ? Ui.translate(
-                                "gmaddons.locked.requires", display.getTitle().getString())
-                        : Ui.translate("gmaddons.locked.unknown");
-            } else {
-                hint = Ui.translate("gmaddons.locked.stage");
-            }
+            hint = defaultHint(advancementDone, known, display);
         }
 
         switch (mode) {
@@ -112,7 +105,11 @@ public final class LockedTag extends BlockTagCompiler {
                 obscured.hideScenes();
                 parent.append(obscured);
             }
-            case BOX -> parent.append(lockedBox(compiler, parent, el, display, known, hint));
+            case BOX -> {
+                GmBox box = lockedBox(display, known, hint);
+                BoxAttrs.apply(compiler, parent, el, box, true);
+                parent.append(box);
+            }
         }
     }
 
@@ -129,13 +126,24 @@ public final class LockedTag extends BlockTagCompiler {
         }
     }
 
-    private static GmBox lockedBox(
-            PageCompiler compiler,
-            LytBlockContainer parent,
-            MdxJsxElementFields el,
-            DisplayInfo display,
-            boolean known,
-            String hint) {
+    private static String defaultHint(boolean advancementDone, boolean known, DisplayInfo display) {
+        if (advancementDone) {
+            return Ui.translate("gmaddons.locked.stage");
+        }
+        return known
+                ? Ui.translate("gmaddons.locked.requires", display.getTitle().getString())
+                : Ui.translate("gmaddons.locked.unknown");
+    }
+
+    static GmBox lockedBox(ResourceLocation advancement, String hint) {
+        AdvancementHolder holder = advancement != null ? holder(advancement) : null;
+        boolean advancementDone = advancement == null || isDone(holder);
+        DisplayInfo display = holder != null ? holder.value().display().orElse(null) : null;
+        boolean known = display != null && !display.isHidden();
+        return lockedBox(display, known, hint != null ? hint : defaultHint(advancementDone, known, display));
+    }
+
+    private static GmBox lockedBox(DisplayInfo display, boolean known, String hint) {
         GmBox box = new GmBox();
         box.setFullWidth(true);
         box.setMarginTop(5);
@@ -162,7 +170,6 @@ public final class LockedTag extends BlockTagCompiler {
         if (known) {
             box.setTooltip(new TextTooltip(Ui.wrap(display.getDescription().getString(), 200)));
         }
-        BoxAttrs.apply(compiler, parent, el, box, true);
         return box;
     }
 

@@ -36,6 +36,13 @@ abstract class GuideScreenMixin extends DocumentScreen implements NavigationHost
         return gmaddons$navigation;
     }
 
+    @Override
+    public void gmaddons$refreshNavigation() {
+        gmaddons$checkedTheme = false;
+        gmaddons$navigation = null;
+        rebuildWidgets();
+    }
+
     @Inject(method = "init", at = @At("TAIL"))
     private void gmaddons$swapNavigation(CallbackInfo ci) {
         boolean created = false;
