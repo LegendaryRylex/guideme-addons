@@ -38,6 +38,27 @@ This text sits under a cover until you have the stage.
 This text is scrambled until you have the stage, and so is this item: <ItemImage id="minecraft:diamond" />
 </Locked>
 
+## Locking a whole page
+
+A `locked` key in a page's frontmatter locks the whole page. Until it unlocks, the page and the pages under it in the menu are left out of the menu and out of search, and a link to it shows the locked box in place of the page.
+
+<Button href="locked-page.md">Open the locked page</Button>
+
+<Code>
+```
+---
+navigation:
+  title: Locked page
+  parent: interactive.md
+locked:
+  advancement: minecraft:story/enter_the_end
+  hint: Reach the End to read this page.
+---
+```
+</Code>
+
+`locked` takes `advancement`, `stage` and `hint`, which work as they do on the tag. With both an advancement and a stage, the page needs both.
+
 ## Markdown
 
 <Code>

@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.rylex.gmaddons.Gmaddons;
+import dev.rylex.gmaddons.client.tag.PageLocks;
 import guideme.Guide;
 import guideme.Guides;
 import guideme.PageAnchor;
@@ -73,13 +74,15 @@ public final class GuideCheck {
             while (!queue.isEmpty() && System.nanoTime() < end) {
                 Entry entry = queue.poll();
                 try {
-                    var page = entry.guide().getPage(entry.page());
-                    if (page == null) {
-                        continue;
-                    }
-                    for (PageProblems.Problem problem : PageProblems.find(page.document())) {
-                        findings.add(new Finding(entry.guide(), entry.page(), problem.message(), problem.source()));
-                    }
+                    PageLocks.ignoring(() -> {
+                        var page = entry.guide().getPage(entry.page());
+                        if (page == null) {
+                            return;
+                        }
+                        for (PageProblems.Problem problem : PageProblems.find(page.document())) {
+                            findings.add(new Finding(entry.guide(), entry.page(), problem.message(), problem.source()));
+                        }
+                    });
                 } catch (RuntimeException | LinkageError e) {
                     findings.add(
                             new Finding(entry.guide(), entry.page(), "The page crashed while compiling: " + e, ""));

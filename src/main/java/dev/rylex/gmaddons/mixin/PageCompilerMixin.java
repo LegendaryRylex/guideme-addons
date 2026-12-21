@@ -1,5 +1,6 @@
 package dev.rylex.gmaddons.mixin;
 
+import dev.rylex.gmaddons.client.tag.PageLocks;
 import dev.rylex.gmaddons.client.tag.PageLook;
 import dev.rylex.gmaddons.client.tag.StyleTag;
 import dev.rylex.gmaddons.client.theme.ThemeState;
@@ -25,6 +26,7 @@ abstract class PageCompilerMixin {
             method = "compile(Lguideme/libs/mdast/model/MdAstRoot;)Lguideme/document/block/LytDocument;",
             at = @At("RETURN"))
     private void gmaddons$applyPageLook(MdAstRoot root, CallbackInfoReturnable<LytDocument> cir) {
+        PageLocks.apply((PageCompiler) (Object) this, cir.getReturnValue());
         PageLook.apply((PageCompiler) (Object) this, cir.getReturnValue());
     }
 }

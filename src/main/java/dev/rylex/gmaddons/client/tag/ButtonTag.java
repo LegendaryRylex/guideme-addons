@@ -20,13 +20,11 @@ public final class ButtonTag extends BlockTagCompiler {
         return !(parent instanceof LytNode) && !side.equals("left") && !side.equals("right");
     }
 
-    @Override
-    public Set<String> getTagNames() {
-        return Set.of("Button");
+    static ColorValue textColor(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el) {
+        return Ui.or(Attrs.color(compiler, parent, el, "textColor"), ConstantColor.WHITE);
     }
 
-    @Override
-    protected void compile(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el) {
+    static GmBox styled(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el, ColorValue textColor) {
         GmBox button = new GmBox();
         button.setDirection(GmBox.Direction.ROW);
         button.setAlign(GmBox.Align.CENTER);
@@ -47,9 +45,18 @@ public final class ButtonTag extends BlockTagCompiler {
         button.setHoverBackground(new ConstantColor(0x30FFFFFF));
         button.setBorder(Ui.line(new ConstantColor(0xFF4F7FAF), BORDER));
         BoxAttrs.apply(compiler, parent, el, button, false);
-
-        ColorValue textColor = Ui.or(Attrs.color(compiler, parent, el, "textColor"), ConstantColor.WHITE);
         button.modifyStyle(style -> style.color(textColor));
+        return button;
+    }
+
+    @Override
+    public Set<String> getTagNames() {
+        return Set.of("Button");
+    }
+
+    @Override
+    protected void compile(PageCompiler compiler, LytBlockContainer parent, MdxJsxElementFields el) {
+        GmBox button = styled(compiler, parent, el, textColor(compiler, parent, el));
 
         String href = Attrs.string(compiler, el, "href");
         if (href == null) {
