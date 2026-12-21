@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.rylex.gmaddons.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "ClientAdvancementsAccessor",
+    "DocumentScreenMixin",
+    "GuideBuilderMixin",
+    "GuideScreenMixin",
+    "PageCompilerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

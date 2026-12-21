@@ -1,0 +1,33 @@
+{
+  "navigation": {
+    "layout": "header",
+    "gradient": "#E0262A38 #E0121418",
+    "hoverColor": "#FF7FD8FF"
+  },
+  "styles": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "night",
+      "page": {
+        "background": "#FF16181D",
+        "color": "#FFD8DCE6",
+        "maxWidth": "420",
+        "padding": "6 4"
+      },
+      "tags": {
+        "Box": {
+          "border": "1 #FF4A5266",
+          "padding": "6",
+          "background": "#FF222631"
+        }
+      },
+      "navigation": {
+        "background": "#FF0C0D10",
+        "hoverColor": "#FFFFD27A",
+        "currentBackground": "#40E8B04A"
+      }
+    }
+  ]
+}
