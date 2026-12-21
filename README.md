@@ -1,6 +1,6 @@
 # GuideMe Addons
 
-GuideMe Addons adds layout and styling tags to GuideMe, the in-game guide book mod. Any guide can use them once the mod is installed, including guides a modpack defines with `guide.json`.
+GuideMe Addons adds layout and styling tags to GuideMe, the in-game guide book mod. Any guide can use them once the mod is installed, including guides a modpack defines with `guide.json`. It also adds a page checker and a search across every guide in the pack.
 
 ## Tags
 
@@ -11,17 +11,23 @@ GuideMe Addons adds layout and styling tags to GuideMe, the in-game guide book m
 - **Contents.** Lists the headings on the page as links.
 - **Details and Accordion.** Sections that open and close when their summary line is clicked. In an Accordion, opening one closes the others.
 - **Tabs.** Shows one section at a time behind a row of titles.
-- **Table.** Cells that span columns and rows, with column widths and vertical alignment.
+- **Table.** Cells that span columns and rows, with a set total width, column width limits and vertical alignment. A table can float beside text and images.
 - **Card and Grid.** Linked cards with a picture, icon and title, laid out in equal columns.
 - **Callout, Button, Badge, Icon and Spoiler.** Notes and warnings, button links, small labels, inline pictures and hidden text.
 - **Steps, Progress, Carousel and Code.** Numbered steps, progress bars, slides and code blocks with a copy button.
 - **Breadcrumbs and PageNav.** Links back up the guide, and to the previous and next page.
-- **Locked.** Hides part of a page until the player has an advancement.
+- **Locked.** Hides part of a page until the player has an advancement, or a KubeJS or FTB Teams stage, and shows it as a box, a spoiler cover or scrambled text. A locked section opens as soon as it is earned.
 - **ItemStats.** A table of an item's stack size, durability, food, fuel, hardness, blast resistance, tool and light level, read from the game.
-- **Themes.** A `theme.json` of named styles sets a page's background, text colour, reading width and default tag attributes.
+- **Themes.** A `theme.json` of named styles sets a page's background, text colour, reading width, the look of its recipe boxes and default tag attributes.
 - **Navigation menu.** The same `theme.json` can restyle the guide's sidebar, or turn it into a website-style header with drop-down menus.
 
 Colours take a hex value or any of GuideMe's colour ids, and a guide's own custom colours work too. A tag with a bad attribute shows GuideMe's red error block with the line it came from.
+
+## Tools
+
+- **Page checker.** `/gmaddons check` finds the errors on every page of every guide in the pack without opening them, and each result opens its page on click.
+- **Search every guide.** An "All guides" link on the guide search screen searches every guide in the pack at once.
+- **Guide search in JEI.** Start a JEI search with `?` to list matching guide pages from every guide, and click one to open it.
 
 ## Using these tags in your guide
 

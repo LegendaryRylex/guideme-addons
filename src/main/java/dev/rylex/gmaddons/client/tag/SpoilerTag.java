@@ -44,11 +44,11 @@ public final class SpoilerTag extends BlockTagCompiler {
         parent.append(spoiler);
     }
 
-    private static final class Spoiler extends GmBox {
+    static final class Spoiler extends GmBox {
         private final ColorValue cover;
         private final ColorValue hoverCover;
 
-        private Spoiler(ColorValue cover, ColorValue hoverCover) {
+        Spoiler(ColorValue cover, ColorValue hoverCover) {
             this.cover = cover;
             this.hoverCover = hoverCover;
         }

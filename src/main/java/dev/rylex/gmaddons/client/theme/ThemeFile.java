@@ -51,6 +51,7 @@ public final class ThemeFile {
         String where = "style " + name;
         Map<String, String> page = values(style, "page", where);
         Map<String, String> navigation = values(style, "navigation", where);
+        Map<String, String> recipe = values(style, "recipe", where);
         Map<String, Map<String, String>> tags = new LinkedHashMap<>();
         if (style.has("tags")) {
             JsonElement tagsElement = style.get("tags");
@@ -62,7 +63,7 @@ public final class ThemeFile {
                 tags.put(tag.getKey(), values(tagsElement.getAsJsonObject(), tag.getKey(), where));
             }
         }
-        return new ThemeStyle(name, Map.copyOf(page), Map.copyOf(tags), Map.copyOf(navigation));
+        return new ThemeStyle(name, Map.copyOf(page), Map.copyOf(tags), Map.copyOf(navigation), Map.copyOf(recipe));
     }
 
     private static Map<String, String> values(JsonObject parent, String key, String where) {

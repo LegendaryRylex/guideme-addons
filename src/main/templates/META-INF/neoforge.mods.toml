@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+issueTrackerURL="https://github.com/LegendaryRylex/guideme-addons/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -34,3 +35,24 @@ type="required"
 versionRange="[21.1.22,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="kubejs"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="ftbteams"
+type="optional"
+versionRange="*"
+ordering="NONE"
+side="CLIENT"

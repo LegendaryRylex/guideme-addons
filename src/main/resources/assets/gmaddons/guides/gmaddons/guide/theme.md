@@ -60,6 +60,21 @@ A style's `tags` object holds default attributes for each tag, by tag name. A de
 ```
 </Code>
 
+## Recipe boxes
+
+A style's `recipe` object restyles every recipe box on its pages: vanilla ones, and the modded ones GuideMe Recipes draws. It takes `background`, `gradient` and the background image settings as on a [Box](box.md), `border` as a width and a colour, and `color` for the box's title and labels. With no `background`, `gradient` or image, the box keeps GuideMe's own light panel, with the `border` drawn around it. A [Box](box.md) with `panel` follows the same look.
+
+<Row>
+  <Recipe id="minecraft:crafting_table" />
+  <Recipe id="minecraft:iron_ingot_from_smelting_iron_ore" />
+</Row>
+
+<Code title="theme.json">
+```json
+"recipe": { "background": "#FF222631", "border": "1 #FF4A5266", "color": "#FFD8DCE6" }
+```
+</Code>
+
 ## The menu
 
 The same file can restyle the guide's navigation menu, or turn it into a header bar with drop-down menus, and each style can give the menu its own colours. See [Navigation menu](menu.md).

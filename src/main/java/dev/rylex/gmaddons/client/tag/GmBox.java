@@ -1,8 +1,9 @@
 package dev.rylex.gmaddons.client.tag;
 
 import dev.rylex.gmaddons.client.look.Background;
+import dev.rylex.gmaddons.client.look.RecipeLook;
 import guideme.color.ColorValue;
-import guideme.color.ConstantColor;
+import guideme.color.SymbolicColor;
 import guideme.document.LytRect;
 import guideme.document.block.AlignItems;
 import guideme.document.block.LytBlock;
@@ -43,7 +44,8 @@ class GmBox extends LytVBox implements InteractiveElement {
     private final Background fill = new Background();
     private ColorValue hoverBackground;
     private ColorValue hoverBorderColor;
-    private static final ConstantColor PANEL_TEXT = new ConstantColor(0xFF404040);
+    private static final ColorValue PANEL_TEXT = SymbolicColor.CRAFTING_RECIPE_TYPE;
+    private RecipeLook recipeLook;
     private boolean panel;
     private boolean fillSlot;
     private ValueParser.Length width;
@@ -290,12 +292,19 @@ class GmBox extends LytVBox implements InteractiveElement {
                 LytBlock child = kids.get(i);
                 int childX = cursorX + child.getMarginLeft();
                 GmBox slotted = child instanceof GmBox box ? box : null;
+                GmTable table = child instanceof GmTable t ? t : null;
                 if (slotted != null) {
                     slotted.fillSlot = true;
+                }
+                if (table != null) {
+                    table.fillSlot = true;
                 }
                 LytRect placed = child.layout(context, childX, cursorY + child.getMarginTop(), Math.max(1, widths[i]));
                 if (slotted != null) {
                     slotted.fillSlot = false;
+                }
+                if (table != null) {
+                    table.fillSlot = false;
                 }
                 lineHeight = Math.max(lineHeight, placed.height() + child.getMarginTop() + child.getMarginBottom());
                 lineRight = Math.max(lineRight, placed.right() + child.getMarginRight());
@@ -357,8 +366,20 @@ class GmBox extends LytVBox implements InteractiveElement {
         return new BorderStyle(hoverBorderColor, normal.width());
     }
 
+    void setRecipeLook(RecipeLook recipeLook) {
+        this.recipeLook = recipeLook;
+    }
+
+    @Override
+    public void render(RenderContext context) {
+        super.render(recipeLook == null ? context : recipeLook.wrap(context));
+    }
+
     @Override
     public void renderBatch(RenderContext context, MultiBufferSource buffers) {
+        if (recipeLook != null) {
+            context = recipeLook.wrap(context);
+        }
         LytRect area = paintBounds != null ? paintBounds : getBounds();
         if (panel) {
             context.renderPanel(area);
