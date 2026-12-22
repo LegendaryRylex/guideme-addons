@@ -2,6 +2,7 @@ package dev.rylex.gmaddons.client.theme;
 
 import dev.rylex.gmaddons.Gmaddons;
 import guideme.Guide;
+import guideme.Guides;
 import guideme.PageCollection;
 import guideme.compiler.PageCompiler;
 import java.io.IOException;
@@ -68,10 +69,20 @@ public final class ThemeState {
         return published.theme.style(pageId == null ? null : published.pageStyles.get(pageId));
     }
 
+    private static String namespace(PageCompiler compiler) {
+        PageCollection pages = compiler.getPageCollection();
+        if (pages instanceof Guide guide) {
+            return guide.getDefaultNamespace();
+        }
+        return Guides.getAll().stream()
+                .filter(guide -> pages != null && pages.equals(guide))
+                .map(Guide::getDefaultNamespace)
+                .findFirst()
+                .orElse(compiler.getPageId().getNamespace());
+    }
+
     private static Theme load(PageCompiler compiler) {
-        String namespace = compiler.getPageCollection() instanceof Guide guide
-                ? guide.getDefaultNamespace()
-                : compiler.getPageId().getNamespace();
+        String namespace = namespace(compiler);
         Identifier guideFile = Identifier.fromNamespaceAndPath(namespace, FILE);
         byte[] bytes = compiler.loadAsset(guideFile);
         String source = guideFile + " in the guide";

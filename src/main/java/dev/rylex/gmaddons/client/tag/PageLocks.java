@@ -16,9 +16,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 import net.minecraft.resources.Identifier;
 
 public final class PageLocks {
@@ -31,19 +33,19 @@ public final class PageLocks {
 
     private PageLocks() {}
 
-    public record Lock(Identifier advancement, String stage, String hint, String error) {
-        static final Lock NONE = new Lock(null, null, null, null);
+    record Lock(Gate gate, String hint, String error) {
+        static final Lock NONE = new Lock(Gate.NONE, null, null);
 
         boolean active() {
-            return error == null && (advancement != null || stage != null);
+            return error == null && !gate.isEmpty();
         }
 
         boolean open() {
-            return LockedTag.isUnlocked(advancement, stage);
+            return LockedTag.isUnlocked(gate);
         }
     }
 
-    public static Lock parse(Object value) {
+    static Lock parse(Object value) {
         if (value == null) {
             return Lock.NONE;
         }
@@ -51,35 +53,50 @@ public final class PageLocks {
             return error("locked has to hold advancement, stage or hint keys");
         }
         Object advancement = map.get("advancement");
+        if (advancement instanceof List<?> list && list.stream().allMatch(String.class::isInstance)) {
+            advancement = list.stream().map(String.class::cast).collect(Collectors.joining(","));
+        }
+        Object require = map.get("require");
         Object stage = map.get("stage");
         Object hint = map.get("hint");
-        for (Object part : new Object[] {advancement, stage, hint}) {
+        for (Object part : new Object[] {advancement, require, stage, hint}) {
             if (part != null && !(part instanceof String)) {
-                return error("locked advancement, stage and hint have to be text");
+                return error("locked advancement, require, stage and hint have to be text");
             }
         }
-        String advancementText = advancement == null ? "" : ((String) advancement).trim();
+        Gate.Require mode;
+        switch (require == null ? "all" : ((String) require).trim().toLowerCase(Locale.ROOT)) {
+            case "all" -> mode = Gate.Require.ALL;
+            case "any" -> mode = Gate.Require.ANY;
+            default -> {
+                return error("locked require must be all or any, not \"" + require + "\"");
+            }
+        }
+        List<Identifier> ids;
+        try {
+            ids = Gate.ids((String) advancement);
+        } catch (IllegalArgumentException e) {
+            return error("locked " + e.getMessage());
+        }
         String stageText = stage == null ? "" : ((String) stage).trim();
-        if (advancementText.isEmpty() && stageText.isEmpty()) {
+        Gate gate = new Gate(ids, mode, stageText.isEmpty() ? null : stageText);
+        if (gate.isEmpty()) {
             return error("locked needs an advancement or a stage");
         }
-        Identifier id = null;
-        if (!advancementText.isEmpty()) {
-            id = Identifier.tryParse(advancementText);
-            if (id == null) {
-                return error("locked advancement is not a valid id: \"" + advancementText + "\"");
-            }
-        }
-        return new Lock(id, stageText.isEmpty() ? null : stageText, (String) hint, null);
+        return new Lock(gate, (String) hint, null);
     }
 
     private static Lock error(String message) {
-        return new Lock(null, null, null, message);
+        return new Lock(Gate.NONE, null, message);
     }
 
     static Lock lock(ParsedGuidePage page) {
         return LOCKS.computeIfAbsent(
                 page, key -> parse(key.getFrontmatter().additionalProperties().get(KEY)));
+    }
+
+    static boolean areIgnored(PageCompiler compiler) {
+        return ignored || !(compiler.getPageCollection() instanceof Guide);
     }
 
     public static void ignoring(Runnable action) {
@@ -111,13 +128,13 @@ public final class PageLocks {
         if (ignored || !lock.active() || lock.open()) {
             return;
         }
-        LockWatch.watch(page.getId(), lock.advancement(), lock.stage());
+        LockWatch.watch(page.getId(), lock.gate());
         document.clearContent();
         LytHeading title = new LytHeading();
         title.setDepth(1);
         title.appendText(Ui.translate("gmaddons.locked.title"));
         document.append(title);
-        document.append(LockedTag.lockedBox(lock.advancement(), lock.hint()));
+        document.append(LockedTag.lockedBox(lock.gate(), lock.hint()));
     }
 
     public static NavigationTree navigation(Guide guide, NavigationTree source) {

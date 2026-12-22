@@ -11,6 +11,7 @@ import guideme.Guides;
 import guideme.PageAnchor;
 import guideme.compiler.ParsedGuidePage;
 import guideme.internal.screen.GuideScreen;
+import guideme.libs.unist.UnistNode;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,45 +51,69 @@ public final class GuideCheck {
 
     private record Entry(Guide guide, Identifier page) {}
 
-    private record Finding(Guide guide, Identifier page, String message, String source) {}
+    private record Finding(Guide guide, Identifier page, PageProblems.Problem problem) {
+        private String message() {
+            return problem.message();
+        }
+
+        private String source() {
+            return problem.source();
+        }
+    }
 
     private static final class Job {
         private final Deque<Entry> queue = new ArrayDeque<>();
         private final List<Finding> findings = new ArrayList<>();
+        private final SilentProblems silent = new SilentProblems();
         private final int guides;
         private final int pages;
 
         private Job(List<Guide> guides) {
+            int missing = 0;
             for (Guide guide : guides) {
+                if (!guide.pageExists(guide.getStartPage())) {
+                    queue.add(new Entry(guide, guide.getStartPage()));
+                    missing++;
+                }
                 guide.getPages().stream()
                         .map(ParsedGuidePage::getId)
                         .sorted(Comparator.comparing(Identifier::toString))
                         .forEach(page -> queue.add(new Entry(guide, page)));
             }
             this.guides = guides.size();
-            this.pages = queue.size();
+            this.pages = queue.size() - missing;
         }
 
         private boolean step() {
             long end = System.nanoTime() + BUDGET_NANOS;
             while (!queue.isEmpty() && System.nanoTime() < end) {
                 Entry entry = queue.poll();
-                try {
-                    PageLocks.ignoring(() -> {
-                        var page = entry.guide().getPage(entry.page());
-                        if (page == null) {
-                            return;
-                        }
-                        for (PageProblems.Problem problem : PageProblems.find(page.document())) {
-                            findings.add(new Finding(entry.guide(), entry.page(), problem.message(), problem.source()));
-                        }
-                    });
-                } catch (RuntimeException | LinkageError e) {
-                    findings.add(
-                            new Finding(entry.guide(), entry.page(), "The page crashed while compiling: " + e, ""));
-                }
+                PageLocks.ignoring(() -> check(entry.guide(), entry.page()));
             }
             return queue.isEmpty();
+        }
+
+        private void check(Guide guide, Identifier pageId) {
+            ParsedGuidePage parsed = guide.getParsedPage(pageId);
+            if (parsed == null) {
+                if (pageId.equals(guide.getStartPage())) {
+                    findings.add(new Finding(guide, pageId, SilentProblems.noStartPage(guide)));
+                }
+                return;
+            }
+            List<UnistNode> nodes = SilentProblems.nodes(parsed);
+            List<PageProblems.Problem> problems = new ArrayList<>();
+            try {
+                var page = guide.getPage(pageId);
+                if (page != null) {
+                    problems.addAll(PageProblems.find(page.document(), nodes));
+                }
+            } catch (RuntimeException | LinkageError e) {
+                problems.add(new PageProblems.Problem("The page crashed while compiling: " + e, "", 0));
+            }
+            problems.addAll(silent.find(guide, parsed, nodes));
+            problems.sort(Comparator.comparingInt(PageProblems.Problem::line));
+            problems.forEach(problem -> findings.add(new Finding(guide, pageId, problem)));
         }
     }
 
@@ -198,7 +223,9 @@ public final class GuideCheck {
         if (!finding.source().isEmpty()) {
             hover.append("\n").append(Component.literal(finding.source()).withStyle(ChatFormatting.GRAY));
         }
-        return Component.literal(finding.page().toString())
+        int line = finding.problem().line();
+        return Component.literal(
+                        line > 0 ? finding.page() + ":" + line : finding.page().toString())
                 .withStyle(style -> style.withColor(ChatFormatting.YELLOW)
                         .withClickEvent(new ClickEvent.RunCommand(command))
                         .withHoverEvent(new HoverEvent.ShowText(hover)))
@@ -222,7 +249,8 @@ public final class GuideCheck {
                 currentPage = finding.page();
                 lines.add("  " + currentPage);
             }
-            lines.add("    " + finding.message());
+            int line = finding.problem().line();
+            lines.add("    " + (line > 0 ? "line " + line + ": " : "") + finding.message());
             if (!finding.source().isEmpty()) {
                 lines.add("      " + finding.source());
             }

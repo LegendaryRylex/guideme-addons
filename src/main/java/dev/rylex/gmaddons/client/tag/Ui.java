@@ -143,6 +143,14 @@ final class Ui {
         return result;
     }
 
+    static void compileShown(PageCompiler compiler, List<MdxJsxElementFields> parts, int shown, GmBox box) {
+        for (int i = 0; i < parts.size(); i++) {
+            if (i == shown || PageLocks.areIgnored(compiler)) {
+                compiler.compileBlockContext(blocks(compiler, parts.get(i).children()), box);
+            }
+        }
+    }
+
     static List<MdAstAnyContent> blocks(PageCompiler compiler, List<? extends MdAstAnyContent> children) {
         Map<String, TagCompiler> tags = new HashMap<>();
         for (TagCompiler tag : compiler.getExtensions(TagCompiler.EXTENSION_POINT)) {

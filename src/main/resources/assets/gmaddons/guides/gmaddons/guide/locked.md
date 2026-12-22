@@ -26,6 +26,14 @@ The next tag is hidden completely while it is locked, so nothing shows below thi
 You have visited every biome.
 </Locked>
 
+## Several advancements
+
+`advancement` takes more than one id, with commas between them. You need all of them, or just one with `require="any"`. The box names the ones you still need.
+
+<Locked advancement="minecraft:nether/find_bastion, minecraft:nether/find_fortress" require="any">
+You have found a bastion or a fortress.
+</Locked>
+
 ## Stages
 
 With KubeJS or FTB Teams installed, `stage` gates on a game stage instead. `mode` picks what shows while it is locked: the box above, a `spoiler` cover the size of the content, the content with its text `obfuscate`d and its pictures blanked, or nothing at all with `hidden`. Without either mod, a `stage` section stays locked.
@@ -57,7 +65,7 @@ locked:
 ```
 </Code>
 
-`locked` takes `advancement`, `stage` and `hint`, which work as they do on the tag. With both an advancement and a stage, the page needs both.
+`locked` takes `advancement`, `require`, `stage` and `hint`, which work as they do on the tag. `advancement` can also be a list, like `[minecraft:story/mine_diamond, minecraft:story/enter_the_end]`. With both an advancement and a stage, the page needs both.
 
 ## Markdown
 
@@ -75,7 +83,8 @@ Plus every `Box` attribute:
 
 | Attribute | Value | Default |
 |---|---|---|
-| `advancement` | The advancement id | one of `advancement` or `stage` |
+| `advancement` | One advancement id, or several with commas between them | one of `advancement` or `stage` |
+| `require` | With several advancements, `all` or `any` of them | `all` |
 | `stage` | A KubeJS player stage or FTB Teams team stage | one of `advancement` or `stage` |
 | `mode` | `box`, `spoiler`, `obfuscate` or `hidden` | `box` |
 | `hint` | Text shown in place of the whole "Unlocks with..." line | "Unlocks with the advancement" and its name, or "Keep progressing to unlock this" for a stage |
@@ -83,4 +92,4 @@ Plus every `Box` attribute:
 
 Hover the locked box to see the advancement's description. An advancement you haven't seen yet, or a hidden one, shows as "an advancement you haven't found yet" so its name stays a secret. Text inside `Locked` is never found by the guide's search.
 
-Use an advancement that has a display, an icon and a title. The server never sends you an advancement without one, so `Locked` can't see it done and stays locked.
+An advancement without a display works too, but it has no name to show, so give the tag a `hint`.

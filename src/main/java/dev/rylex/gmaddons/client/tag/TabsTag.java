@@ -69,7 +69,7 @@ public final class TabsTag extends BlockTagCompiler {
         body.setPaddingTop(4);
         body.setPaddingLeft(2);
         body.setPaddingRight(2);
-        compiler.compileBlockContext(Ui.blocks(compiler, tabs.get(selected).children()), body);
+        Ui.compileShown(compiler, tabs, selected, body);
         BoxAttrs.finishChildren(body);
         root.append(body);
         parent.append(root);
