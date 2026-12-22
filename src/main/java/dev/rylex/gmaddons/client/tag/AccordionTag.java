@@ -49,7 +49,7 @@ public final class AccordionTag extends BlockTagCompiler {
                 parent.appendError(compiler, "Missing summary attribute", item);
                 continue;
             }
-            boolean open = i == openIndex;
+            boolean open = PageLocks.areIgnored(compiler) || i == openIndex;
             int target = open ? -1 : i;
             DetailsBlock details = new DetailsBlock(summary, open, Links.withSound(host -> {
                 PageState.set(pageId, key, target);

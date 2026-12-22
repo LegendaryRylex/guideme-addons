@@ -53,7 +53,7 @@ public final class CarouselTag extends BlockTagCompiler {
 
         GmBox slide = new GmBox();
         slide.setFullWidth(true);
-        compiler.compileBlockContext(Ui.blocks(compiler, slides.get(current).children()), slide);
+        Ui.compileShown(compiler, slides, current, slide);
         BoxAttrs.finishChildren(slide);
         root.append(slide);
 

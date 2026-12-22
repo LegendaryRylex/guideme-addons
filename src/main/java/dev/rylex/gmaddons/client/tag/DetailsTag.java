@@ -24,7 +24,7 @@ public final class DetailsTag extends BlockTagCompiler {
         }
         boolean startsOpen = Boolean.TRUE.equals(Attrs.flag(compiler, parent, el, "open"));
         int key = PageState.key(el, summary);
-        boolean open = PageState.get(compiler, key, startsOpen ? 1 : 0) == 1;
+        boolean open = PageLocks.areIgnored(compiler) || PageState.get(compiler, key, startsOpen ? 1 : 0) == 1;
         DetailsBlock details = new DetailsBlock(summary, compiler.getPageId(), key, open);
         if (open) {
             compiler.compileBlockContext(el.children(), details.body());

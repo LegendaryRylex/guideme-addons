@@ -3,9 +3,8 @@ package dev.rylex.gmaddons.client.tag;
 import dev.rylex.gmaddons.Gmaddons;
 import guideme.internal.screen.GuideScreen;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -17,16 +16,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Gmaddons.MOD_ID, value = Dist.CLIENT)
 public final class LockWatch {
     private static final int CHECK_TICKS = 10;
-    private static final Map<ResourceLocation, Set<Lock>> LOCKS_BY_PAGE = new HashMap<>();
+    private static final Map<ResourceLocation, Map<Gate, List<ResourceLocation>>> LOCKS_BY_PAGE = new HashMap<>();
     private static int ticks;
 
     private LockWatch() {}
 
-    record Lock(ResourceLocation advancement, String stage) {}
-
-    static void watch(ResourceLocation page, ResourceLocation advancement, String stage) {
+    static void watch(ResourceLocation page, Gate gate) {
         if (page != null) {
-            LOCKS_BY_PAGE.computeIfAbsent(page, key -> new HashSet<>()).add(new Lock(advancement, stage));
+            LOCKS_BY_PAGE.computeIfAbsent(page, key -> new HashMap<>()).put(gate, LockedTag.missing(gate));
         }
     }
 
@@ -40,12 +37,13 @@ public final class LockWatch {
             return;
         }
         ResourceLocation page = screen.getCurrentPageId();
-        Set<Lock> locks = page == null ? null : LOCKS_BY_PAGE.get(page);
+        Map<Gate, List<ResourceLocation>> locks = page == null ? null : LOCKS_BY_PAGE.get(page);
         if (locks == null || locks.isEmpty()) {
             return;
         }
-        for (Lock lock : locks) {
-            if (LockedTag.isUnlocked(lock.advancement(), lock.stage())) {
+        for (Map.Entry<Gate, List<ResourceLocation>> lock : locks.entrySet()) {
+            Gate gate = lock.getKey();
+            if (LockedTag.isUnlocked(gate) || !LockedTag.missing(gate).equals(lock.getValue())) {
                 LOCKS_BY_PAGE.remove(page);
                 screen.reloadPage();
                 return;
